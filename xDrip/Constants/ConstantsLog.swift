@@ -100,9 +100,16 @@ enum ConstantsLog {
     /// playsound
     static let categoryPlaySound =                          "PlaySound                     "
     
+    ///  webserver manager
+    static let categoryWebServerManager =                   "WebServerManager              "
+    
+    /// SettingsViewWebserverSettingsViewModel
+    static let categorySettingsViewWebserverSettingsViewModel =
+                                                            "WebServerSettingsViewModel    "
+  
     /// healthkit manager
     static let categoryHealthKitManager =                   "HealthKitManager              "
-    
+  
     /// SettingsViewHealthKitSettingsViewModel
     static let categorySettingsViewHealthKitSettingsViewModel = 
                                                             "HealthKitSettingsViewModel    "

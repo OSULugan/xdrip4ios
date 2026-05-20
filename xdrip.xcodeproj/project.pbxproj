@@ -229,6 +229,15 @@
 		47F7B1C62C68BBE100609DA7 /* ConstantsCalibrationAlgorithms.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A1585422EDB706007F5B5D /* ConstantsCalibrationAlgorithms.swift */; };
 		47F7B1CD2C68CC3000609DA7 /* ConstantsCalibrationAlgorithms.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A1585422EDB706007F5B5D /* ConstantsCalibrationAlgorithms.swift */; };
 		47FB28082636B04200042FFB /* StatisticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FB28072636B04200042FFB /* StatisticsManager.swift */; };
+		6530103C2FBA7E2D00C588BF /* BaseWebService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6530103B2FBA7E2900C588BF /* BaseWebService.swift */; };
+		6530103E2FBA7E4800C588BF /* WebServicePebble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6530103D2FBA7E4100C588BF /* WebServicePebble.swift */; };
+		65A677CD2FBAB1F700A3E969 /* XdripWebServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65A677CC2FBAB1F700A3E969 /* XdripWebServer.swift */; };
+		65A677CE2FBAB1F700A3E969 /* WebServiceStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65A677C92FBAB1F700A3E969 /* WebServiceStatus.swift */; };
+		65A677CF2FBAB1F700A3E969 /* WebServiceTreatments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65A677CB2FBAB1F700A3E969 /* WebServiceTreatments.swift */; };
+		65A677D02FBAB1F700A3E969 /* RouteFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65A677C52FBAB1F700A3E969 /* RouteFinder.swift */; };
+		65A677D12FBAB1F700A3E969 /* WebServiceSgv.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65A677C82FBAB1F700A3E969 /* WebServiceSgv.swift */; };
+		65A677D22FBAB1F700A3E969 /* WebResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65A677C62FBAB1F700A3E969 /* WebResponse.swift */; };
+		65A677DA2FBAB57500A3E969 /* SettingsViewWebServerSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65A677D92FBAB57500A3E969 /* SettingsViewWebServerSettingsViewModel.swift */; };
 		CE1B2FE025D0264B00F642F5 /* LaunchScreen.strings in Resources */ = {isa = PBXBuildFile; fileRef = CE1B2FD125D0264900F642F5 /* LaunchScreen.strings */; };
 		CE1B2FE125D0264B00F642F5 /* Main.strings in Resources */ = {isa = PBXBuildFile; fileRef = CE1B2FD425D0264900F642F5 /* Main.strings */; };
 		D400F8032778BD8000B57648 /* TextsTreatmentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D400F8022778BD8000B57648 /* TextsTreatmentsView.swift */; };
@@ -1017,6 +1026,15 @@
 		47F4E09B2E699D6500087889 /* DexcomShareFollowManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DexcomShareFollowManager.swift; sourceTree = "<group>"; };
 		47F4E09D2E69C59A00087889 /* DexcomShareModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DexcomShareModels.swift; sourceTree = "<group>"; };
 		47FB28072636B04200042FFB /* StatisticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsManager.swift; sourceTree = "<group>"; };
+		6530103B2FBA7E2900C588BF /* BaseWebService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseWebService.swift; sourceTree = "<group>"; };
+		6530103D2FBA7E4100C588BF /* WebServicePebble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebServicePebble.swift; sourceTree = "<group>"; };
+		65A677C52FBAB1F700A3E969 /* RouteFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteFinder.swift; sourceTree = "<group>"; };
+		65A677C62FBAB1F700A3E969 /* WebResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebResponse.swift; sourceTree = "<group>"; };
+		65A677C82FBAB1F700A3E969 /* WebServiceSgv.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebServiceSgv.swift; sourceTree = "<group>"; };
+		65A677C92FBAB1F700A3E969 /* WebServiceStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebServiceStatus.swift; sourceTree = "<group>"; };
+		65A677CB2FBAB1F700A3E969 /* WebServiceTreatments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebServiceTreatments.swift; sourceTree = "<group>"; };
+		65A677CC2FBAB1F700A3E969 /* XdripWebServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XdripWebServer.swift; sourceTree = "<group>"; };
+		65A677D92FBAB57500A3E969 /* SettingsViewWebServerSettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewWebServerSettingsViewModel.swift; sourceTree = "<group>"; };
 		666E283826F7E54C00ACE4DF /* xDrip.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = xDrip.xcconfig; path = xDrip/xDrip.xcconfig; sourceTree = "<group>"; };
 		666E283926F7E54C00ACE4DF /* Version.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Version.xcconfig; path = xDrip/Version.xcconfig; sourceTree = "<group>"; };
 		CE1B2FC825D0261500F642F5 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Alerts.strings; sourceTree = "<group>"; };
@@ -2141,6 +2159,21 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		6530103A2FBA7E1B00C588BF /* WebServices */ = {
+			isa = PBXGroup;
+			children = (
+				65A677C52FBAB1F700A3E969 /* RouteFinder.swift */,
+				65A677C62FBAB1F700A3E969 /* WebResponse.swift */,
+				65A677C82FBAB1F700A3E969 /* WebServiceSgv.swift */,
+				65A677C92FBAB1F700A3E969 /* WebServiceStatus.swift */,
+				65A677CB2FBAB1F700A3E969 /* WebServiceTreatments.swift */,
+				65A677CC2FBAB1F700A3E969 /* XdripWebServer.swift */,
+				6530103D2FBA7E4100C588BF /* WebServicePebble.swift */,
+				6530103B2FBA7E2900C588BF /* BaseWebService.swift */,
+			);
+			path = WebServices;
+			sourceTree = "<group>";
+		};
 		D4028CBE2774A4B900341476 /* Treatments */ = {
 			isa = PBXGroup;
 			children = (
@@ -2640,6 +2673,7 @@
 		F8AC425C21ADEBD60078C348 /* xDrip */ = {
 			isa = PBXGroup;
 			children = (
+				6530103A2FBA7E1B00C588BF /* WebServices */,
 				F821CF9822AE589E005C1E43 /* xdrip.entitlements */,
 				F8A5EEC5257EDC910085E660 /* xdripDebug.entitlements */,
 				F8A54B0A22D9215500934E7A /* xdrip-Bridging-Header.h */,
@@ -2904,6 +2938,7 @@
 				F8A1584C22ECA445007F5B5D /* SettingsViewDevelopmentSettingsViewModel.swift */,
 				F8B3A839227F090D004BA588 /* SettingsViewDexcomShareSettingsViewModel.swift */,
 				F8B3A83C227F090D004BA588 /* SettingsViewHealthKitSettingsViewModel.swift */,
+				65A677D92FBAB57500A3E969 /* SettingsViewWebServerSettingsViewModel.swift */,
 				47AB72F227105EF4005E7CAB /* SettingsViewHelpSettingModel.swift */,
 				F8D0587B24BCB570008C8734 /* SettingsViewHomeScreenSettingsViewModel.swift */,
 				D41F32912827240E00861B3D /* SettingsViewHousekeeperSettingsViewModel.swift */,
@@ -3659,7 +3694,7 @@
 				BuildIndependentTargetsInParallel = YES;
 				DefaultBuildSystemTypeForWorkspace = Latest;
 				LastSwiftUpdateCheck = 1530;
-				LastUpgradeCheck = 2610;
+				LastUpgradeCheck = 2650;
 				ORGANIZATIONNAME = "Johan Degraeve";
 				TargetAttributes = {
 					4716A4EC2B406C3D00419052 = {
@@ -4150,6 +4185,7 @@
 				F8B3A849227F090E004BA588 /* SettingsViewSpeakSettingsViewModel.swift in Sources */,
 				F8BDD43F221B5BAF006EAB84 /* TextsErrorMessages.swift in Sources */,
 				F8B3A7FA2278E0E8004BA588 /* SettingsViewModelProtocol.swift in Sources */,
+				6530103E2FBA7E4800C588BF /* WebServicePebble.swift in Sources */,
 				F8A2BC3225DB0D6D001D1E78 /* BluetoothPeripheralManaging.swift in Sources */,
 				F85DC2F521CFE3D400B9F74A /* BgReading+CoreDataClass.swift in Sources */,
 				47B7FC722B00CF4B004C872B /* FollowerBackgroundKeepAliveType.swift in Sources */,
@@ -4159,6 +4195,7 @@
 				F8F9723123A5915900C3F17D /* M5StackAuthenticateTXMessage.swift in Sources */,
 				F8EE3EAE2B6834FD00B27B96 /* DexcomG7HeartBeat+CoreDataClass.swift in Sources */,
 				F8F9721223A5915900C3F17D /* FirmwareVersionTxMessage.swift in Sources */,
+				65A677DA2FBAB57500A3E969 /* SettingsViewWebServerSettingsViewModel.swift in Sources */,
 				F80D916824F7086D006840B5 /* Libre2BluetoothPeripheralViewModel.swift in Sources */,
 				F857A334253F6A7600951BB2 /* LibreCalibrationInfo.swift in Sources */,
 				F867E2612252ADAB000FD265 /* Calibration+CoreDataProperties.swift in Sources */,
@@ -4369,6 +4406,12 @@
 				F8EE3E9E2B6831A200B27B96 /* DexcomG7HeartBeat+BluetoothPeripheral.swift in Sources */,
 				F8EE3E9F2B6831A200B27B96 /* Libre2HeartBeat+BluetoothPeripheral.swift in Sources */,
 				F8F1670C27273774001AA3D8 /* GlucoseBackfillRxMessage.swift in Sources */,
+				65A677CD2FBAB1F700A3E969 /* XdripWebServer.swift in Sources */,
+				65A677CE2FBAB1F700A3E969 /* WebServiceStatus.swift in Sources */,
+				65A677CF2FBAB1F700A3E969 /* WebServiceTreatments.swift in Sources */,
+				65A677D02FBAB1F700A3E969 /* RouteFinder.swift in Sources */,
+				65A677D12FBAB1F700A3E969 /* WebServiceSgv.swift in Sources */,
+				65A677D22FBAB1F700A3E969 /* WebResponse.swift in Sources */,
 				F8F9720823A5915900C3F17D /* BatteryStatusTxMessage.swift in Sources */,
 				F8CB59C6273ECFE500BA199E /* DexcomG6GlucoseDataRxMessage.swift in Sources */,
 				F81F9FFC2288C7530028C70F /* NewAlertSettingsViewController.swift in Sources */,
@@ -4473,6 +4516,7 @@
 				F85FF3D1252F9FF9004E6FF1 /* SnoozeParameters+CoreDataClass.swift in Sources */,
 				F857A32A253E2D9E00951BB2 /* LibreAlgorithmThresholds.swift in Sources */,
 				F8A1850C25643B16000EF8A0 /* Double+Smoothable.swift in Sources */,
+				6530103C2FBA7E2D00C588BF /* BaseWebService.swift in Sources */,
 				F8CB59C8273EF9F800BA199E /* DexcomAlgorithmState.swift in Sources */,
 				F890E07A247687AE008FB2EC /* URL.swift in Sources */,
 				47F2E5C32D7CD45F00EDA930 /* ConstantsPickerView.swift in Sources */,
@@ -5537,7 +5581,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = "$(XDRIP_CODE_SIGN_STYLE)";
 				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
-				DEVELOPMENT_TEAM = "$(XDRIP_DEVELOPMENT_TEAM)";
+				DEVELOPMENT_TEAM = 73UW47267S;
 				INFOPLIST_FILE = "xdrip/Supporting Files/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -5566,7 +5610,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = "$(XDRIP_CODE_SIGN_STYLE)";
 				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
-				DEVELOPMENT_TEAM = "$(XDRIP_DEVELOPMENT_TEAM)";
+				DEVELOPMENT_TEAM = 73UW47267S;
 				INFOPLIST_FILE = "xdrip/Supporting Files/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				LD_RUNPATH_SEARCH_PATHS = (

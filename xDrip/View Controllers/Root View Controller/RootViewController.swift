@@ -528,6 +528,9 @@ final class RootViewController: UIViewController, ObservableObject {
     /// HealthKit manager instance
     private var healthKitManager:HealthKitManager?
     
+    /// XdripWebServer instance
+    //private var xdripWebServer:XdripWebServer?
+    
     /// reference to activeSensor
     private(set) var activeSensor:Sensor?
     
@@ -1168,6 +1171,9 @@ final class RootViewController: UIViewController, ObservableObject {
         
         // setup healthkitmanager
         healthKitManager = HealthKitManager(coreDataManager: coreDataManager)
+        
+        // setup XdripWebServer
+        XdripWebServer.start(coreDataManager: coreDataManager)
         
         // setup bgReadingSpeaker
         bgReadingSpeaker = BGReadingSpeaker(sharedSoundPlayer: soundPlayer, coreDataManager: coreDataManager)

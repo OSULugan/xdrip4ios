@@ -84,6 +84,8 @@
 "settingsviews_row_alerts" = "Alarms";
 "settingsviews_sectiontitlehealthkit" = "Apple Health";
 "settingsviews_healthkit" = "Write Data to Apple Health";
+"settingsviews_sectiontitlewebserver" = "Local Web Server";
+"settingsviews_webserverEnabled" = "Enable Web Server";
 "settingsviews_sectiontitledexcomshareupload" = "Dexcom Share Upload";
 "settingsviews_uploadReadingstoDexcomShare" = "Upload to Dexcom Share";
 "settingsviews_dexcomShareUploadSerialNumber" = "Receiver Serial Number";

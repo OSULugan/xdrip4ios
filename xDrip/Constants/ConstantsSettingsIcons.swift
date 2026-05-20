@@ -30,6 +30,7 @@ enum ConstantsSettingsIcons {
     static let statisticsSettingsIcon: String = "📊 "
     static let traceSettingsIcon: String = "📤 "
     static let treatmentsSettingsIcon: String = "💊 "
+    static let webServerSettingsIcon: String = "🌐 "
     
     // Settings -> M5Stack settings section title icons
     static let m5StackBluetoothSettingsIcon: String = "📳 "

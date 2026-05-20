@@ -53,6 +53,9 @@ final class SettingsViewController: UIViewController {
         /// healthkit
         case healthkit
         
+        /// webserver
+        case webserver
+        
         /// store bg values in healthkit
         case speak
         
@@ -101,6 +104,8 @@ final class SettingsViewController: UIViewController {
                 return SettingsViewDexcomShareUploadSettingsViewModel()
             case .healthkit:
                 return SettingsViewHealthKitSettingsViewModel()
+            case .webserver:
+                return SettingsViewWebServerSettingsViewModel()
             case .speak:
                 return SettingsViewSpeakSettingsViewModel()
             case .M5stack:

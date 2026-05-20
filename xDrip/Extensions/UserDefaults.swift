@@ -261,6 +261,12 @@ extension UserDefaults {
         /// - string of values, seperate by '-', values are int values and represent minutes
         case dexcomShareUploadSchedule = "dexcomShareUploadSchedule"
 
+        // Local WebServer
+        
+        /// should a local webserver make the data available, true or false
+        case enableLocalWebServer = "enableLocalWebServer"
+    
+        
         // Healthkit
         
         /// should readings be stored in healthkit, true or false
@@ -1787,6 +1793,19 @@ extension UserDefaults {
         }
     }
 
+    // MARK: WebServer Settings
+
+    /// should the local web server be enabled ? true or false
+
+    @objc dynamic var enableLocalWebServer: Bool {
+        get {
+            return bool(forKey: Key.enableLocalWebServer.rawValue)
+        }
+        set {
+            set(newValue, forKey: Key.enableLocalWebServer.rawValue)
+        }
+    }
+    
     // MARK: Healthkit Settings
 
     /// should readings be stored in healthkit ? true or false
@@ -1800,7 +1819,7 @@ extension UserDefaults {
             set(newValue, forKey: Key.storeReadingsInHealthkit.rawValue)
         }
     }
-    
+   
     // MARK: Speak Settings
     
     /// should readings be spoken or not

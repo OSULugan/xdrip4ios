@@ -430,7 +430,10 @@ class Trace {
             traceInfo.appendStringAndNewLine("    Receiver serial number: " + (UserDefaults.standard.dexcomShareUploadSerialNumber?.description ?? "nil"))
             traceInfo.appendStringAndNewLine("    Use upload schedule: " + UserDefaults.standard.dexcomShareUploadUseSchedule.description)
         }
-                                             
+        
+        traceInfo.appendStringAndNewLine("\nLocal Webserver settings")
+        traceInfo.appendStringAndNewLine("    Enable Local Webserver: " + UserDefaults.standard.enableLocalWebServer.description)
+        
         traceInfo.appendStringAndNewLine("\nApple Health settings:")
         traceInfo.appendStringAndNewLine("    Write to Apple Health: " + UserDefaults.standard.storeReadingsInHealthkit.description)
         

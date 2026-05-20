@@ -491,6 +491,16 @@ class Texts_SettingsView {
         return NSLocalizedString("settingsviews_givedexcomShareUploadSerialNumber", tableName: filename, bundle: Bundle.main, value: "Enter the Dexcom Receiver Serial Number", comment: "dexcom share settings, pop up that asks user to enter dexcom share serial number")
     }()
     
+    // MARK: - Section Local Webserver
+    
+    static let sectionTitleWebserver: String = {
+        return NSLocalizedString("settingsviews_sectiontitlewebserver", tableName: filename, bundle: Bundle.main, value: "Webserver", comment: "local webserver settings, section title")
+    }()
+    
+    static let labelWebServerEnabled = {
+        return NSLocalizedString("settingsviews_webserverEnabled", tableName: filename, bundle: Bundle.main, value: "Enable Local Webserver", comment: "local webserver settings, where user can enable or disable local webserver")
+    }()
+    
     // MARK: - Section Nightscout
     
     static let sectionTitleNightscout: String = {
