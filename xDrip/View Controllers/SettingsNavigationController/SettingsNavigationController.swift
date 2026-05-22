@@ -12,18 +12,22 @@ final class SettingsNavigationController: UINavigationController {
     
     /// coredatamanager
     private var coreDataManager:CoreDataManager?
-    
+
     /// reference to soundPlayer
     private var soundPlayer:SoundPlayer?
-    
+
+    /// reference to jsonExportManager (owned by RootViewController)
+    private weak var jsonExportManager: BgReadingJSONExportManager?
+
     // MARK:- public functions
-    
+
     /// configure
-    public func configure(coreDataManager:CoreDataManager, soundPlayer:SoundPlayer) {
-        
+    public func configure(coreDataManager:CoreDataManager, soundPlayer:SoundPlayer, jsonExportManager: BgReadingJSONExportManager?) {
+
         self.coreDataManager = coreDataManager
         self.soundPlayer = soundPlayer
-        
+        self.jsonExportManager = jsonExportManager
+
     }
     
     // MARK: - View Life Cycle
@@ -58,7 +62,7 @@ extension SettingsNavigationController:UINavigationControllerDelegate {
     func navigationController(_ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool) {
         
         if let settingsViewController = viewController as? SettingsViewController {
-            settingsViewController.configure(coreDataManager: coreDataManager, soundPlayer: soundPlayer)
+            settingsViewController.configure(coreDataManager: coreDataManager, soundPlayer: soundPlayer, jsonExportManager: jsonExportManager)
         }
     }
 }

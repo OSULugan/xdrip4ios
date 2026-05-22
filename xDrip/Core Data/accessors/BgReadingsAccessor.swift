@@ -153,6 +153,53 @@ class BgReadingsAccessor: ObservableObject {
         return returnValue
     }
     
+    /// Explicit-context variant of `getLatestBgReadings(limit:fromDate:forSensor:ignoreRawData:ignoreCalculatedValue:)`.
+    /// Runs the fetch on the given context and returns objects bound to that context — callers must read
+    /// returned properties from inside the same context's queue.
+    func getLatestBgReadings(limit: Int?, fromDate: Date?, forSensor sensor: Sensor?, ignoreRawData: Bool, ignoreCalculatedValue: Bool, on managedObjectContext: NSManagedObjectContext) -> [BgReading] {
+
+        var returnValue: [BgReading] = []
+
+        managedObjectContext.performAndWait {
+            let fetchRequest: NSFetchRequest<BgReading> = BgReading.fetchRequest()
+            fetchRequest.sortDescriptors = [NSSortDescriptor(key: #keyPath(BgReading.timeStamp), ascending: false)]
+            fetchRequest.returnsObjectsAsFaults = false
+            fetchRequest.includesPropertyValues = true
+            fetchRequest.relationshipKeyPathsForPrefetching = ["sensor"]
+
+            if let fromDate = fromDate {
+                fetchRequest.predicate = NSPredicate(format: "timeStamp > %@", NSDate(timeIntervalSince1970: fromDate.timeIntervalSince1970))
+            }
+
+            if let limit = limit, limit >= 0 {
+                fetchRequest.fetchLimit = limit
+            }
+
+            do {
+                let bgReadings = try fetchRequest.execute()
+                let sensorId = sensor?.id
+                let ignoreSensorId = (sensorId == nil)
+
+                for bgReading in bgReadings {
+                    if !ignoreSensorId {
+                        guard let fetchedSensor = bgReading.sensor, fetchedSensor.id == sensorId else { continue }
+                    }
+
+                    guard (ignoreCalculatedValue || bgReading.calculatedValue != 0.0) && (ignoreRawData || bgReading.rawData != 0.0) else { continue }
+
+                    returnValue.append(bgReading)
+
+                    if let limit = limit, returnValue.count == limit { break }
+                }
+            } catch {
+                let fetchError = error as NSError
+                trace("in getLatestBgReadings(on:), Unable to Execute BgReading Fetch Request: %{public}@", log: self.log, category: ConstantsLog.categoryApplicationDataBgReadings, type: .error, fetchError.localizedDescription)
+            }
+        }
+
+        return returnValue
+    }
+
     /// Snapshot variant that returns value types (thread-safe, no Core Data objects escape)
     ///
     /// Gives readings for which calculatedValue != 0, rawdata != 0, matching sensorid if sensorid not nil, with timestamp higher than fromDate

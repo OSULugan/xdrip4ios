@@ -30,9 +30,9 @@ class XdripWebServer: NSObject {
 
     private static var shared: XdripWebServer?
 
-    static func start(coreDataManager: CoreDataManager) {
+    static func start(coreDataManager: CoreDataManager, nightscoutSyncManager: NightscoutSyncManager) {
         guard shared == nil else { return }
-        let server = XdripWebServer(coreDataManager: coreDataManager)
+        let server = XdripWebServer(coreDataManager: coreDataManager, nightscoutSyncManager: nightscoutSyncManager)
         server.startListening()
         shared = server
     }
@@ -42,15 +42,15 @@ class XdripWebServer: NSObject {
         shared = nil
     }
 
-    static func restart(coreDataManager: CoreDataManager) {
+    static func restart(coreDataManager: CoreDataManager, nightscoutSyncManager: NightscoutSyncManager) {
         stop()
-        start(coreDataManager: coreDataManager)
+        start(coreDataManager: coreDataManager, nightscoutSyncManager: nightscoutSyncManager)
     }
 
     // MARK: - Init
 
-    private init(coreDataManager: CoreDataManager) {
-        routeFinder = RouteFinder(coreDataManager: coreDataManager)
+    private init(coreDataManager: CoreDataManager, nightscoutSyncManager: NightscoutSyncManager) {
+        routeFinder = RouteFinder(coreDataManager: coreDataManager, nightscoutSyncManager: nightscoutSyncManager)
         connectionSemaphore = DispatchSemaphore(value: Self.maxConcurrentConnections)
     }
 

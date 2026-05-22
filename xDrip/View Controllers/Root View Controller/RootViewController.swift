@@ -482,6 +482,12 @@ final class RootViewController: UIViewController, ObservableObject {
     
     /// BgReadingsAccessor instance
     private var bgReadingsAccessor: BgReadingsAccessor?
+  
+    /// JSON Export Manager
+    private var jsonExportManager: BgReadingJSONExportManager?
+    
+    /// JSON Export routeFinder
+    private var routeFinder: RouteFinder?
     
     /// CalibrationsAccessor instance
     private var calibrationsAccessor: CalibrationsAccessor?
@@ -529,7 +535,7 @@ final class RootViewController: UIViewController, ObservableObject {
     private var healthKitManager:HealthKitManager?
     
     /// XdripWebServer instance
-    //private var xdripWebServer:XdripWebServer?
+    private var xdripWebServer:XdripWebServer?
     
     /// reference to activeSensor
     private(set) var activeSensor:Sensor?
@@ -1173,7 +1179,7 @@ final class RootViewController: UIViewController, ObservableObject {
         healthKitManager = HealthKitManager(coreDataManager: coreDataManager)
         
         // setup XdripWebServer
-        XdripWebServer.start(coreDataManager: coreDataManager)
+        XdripWebServer.start(coreDataManager: coreDataManager, nightscoutSyncManager: nightscoutSyncManager!)
         
         // setup bgReadingSpeaker
         bgReadingSpeaker = BGReadingSpeaker(sharedSoundPlayer: soundPlayer, coreDataManager: coreDataManager)
@@ -1276,6 +1282,21 @@ final class RootViewController: UIViewController, ObservableObject {
             return self?.glucoseMiniChartManager?.glucoseChartWithFrame(frame)?.view
         }
         
+        // Initialize RouteFinder
+        routeFinder = RouteFinder(coreDataManager: coreDataManager, nightscoutSyncManager: nightscoutSyncManager!)
+        
+        // Initialize JSON Export Manager (starts monitoring automatically)
+        if let routeFinder = routeFinder {
+            jsonExportManager = BgReadingJSONExportManager(
+                routeFinder: routeFinder,
+                coreDataManager: coreDataManager
+            )
+            
+            // Optional: Get the export directory for debugging
+            if let directory = jsonExportManager?.getExportDirectory() {
+                print("JSON files will be exported to: \(directory)")
+            }
+        }
     }
     
     /// process new glucose data received from transmitter.
@@ -3698,7 +3719,7 @@ extension RootViewController: UITabBarControllerDelegate {
     func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
         // check which tab is being clicked
         if let navigationController = viewController as? SettingsNavigationController, let coreDataManager = coreDataManager, let soundPlayer = soundPlayer {
-            navigationController.configure(coreDataManager: coreDataManager, soundPlayer: soundPlayer)
+            navigationController.configure(coreDataManager: coreDataManager, soundPlayer: soundPlayer, jsonExportManager: jsonExportManager)
         } else if let navigationController = viewController as? BluetoothPeripheralNavigationController, let bluetoothPeripheralManager = bluetoothPeripheralManager, let coreDataManager = coreDataManager {
             navigationController.configure(coreDataManager: coreDataManager, bluetoothPeripheralManager: bluetoothPeripheralManager)
             // Inject provider at the navigation-controller level so it forwards to all BPVC children

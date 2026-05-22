@@ -1,4 +1,5 @@
 import Foundation
+import CoreData
 
 /// Emulates the Nightscout /pebble endpoint.
 ///
@@ -7,17 +8,36 @@ import Foundation
 /// Translated from Java WebServicePebble.
 class WebServicePebble: BaseWebService {
 
+    private let coreDataManager: CoreDataManager
     private let bgReadingsAccessor: BgReadingsAccessor
+    private let nightscoutSyncManager: NightscoutSyncManager
 
-    init(coreDataManager: CoreDataManager) {
+    init(coreDataManager: CoreDataManager, nightscoutSyncManager: NightscoutSyncManager) {
+        self.coreDataManager = coreDataManager
         bgReadingsAccessor = BgReadingsAccessor(coreDataManager: coreDataManager)
+        self.nightscoutSyncManager = nightscoutSyncManager
     }
 
     override func request(query: String) -> WebResponse {
-        let readings = bgReadingsAccessor.getLatestBgReadings(
-            limit: 2, fromDate: nil, forSensor: nil,
-            ignoreRawData: true, ignoreCalculatedValue: false)
+        // Route the HTTP path through the context-aware variant so all reads happen on the main
+        // context's queue, satisfying NSManagedObjectContext queue confinement.
+        return request(query: query, on: coreDataManager.mainManagedObjectContext)
+    }
 
+    override func request(query: String, on managedObjectContext: NSManagedObjectContext) -> WebResponse {
+        var response: WebResponse!
+        managedObjectContext.performAndWait {
+            let readings = bgReadingsAccessor.getLatestBgReadings(
+                limit: 2, fromDate: nil, forSensor: nil,
+                ignoreRawData: true, ignoreCalculatedValue: false,
+                on: managedObjectContext)
+            response = buildResponse(readings: readings)
+        }
+        return response
+    }
+
+    /// Builds the JSON response. Callers must invoke this on the queue that owns the readings' context.
+    private func buildResponse(readings: [BgReading]) -> WebResponse {
         guard let latest = readings.first else {
             return webError("No readings available", resultCode: 503)
         }
@@ -37,6 +57,8 @@ class WebServicePebble: BaseWebService {
             deltaDisplay = deltaStr.hasPrefix("+") ? String(deltaStr.dropFirst()) : deltaStr
         }
 
+        let IOB: Double = nightscoutSyncManager.deviceStatus.iob ?? 0.0
+
         let bgs: [String: Any] = [
             "sgv":        sgvDisplay,
             "trend":      latest.slopeOrdinal(),
@@ -47,7 +69,7 @@ class WebServicePebble: BaseWebService {
             "noise":      0,
             "bgdelta":    deltaDisplay,
             "battery":    "",   // no bridge battery concept on iOS
-            "iob":        0,
+            "iob":        IOB,
         ]
 
         let status: [String: Any] = [

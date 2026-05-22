@@ -11,9 +11,12 @@ final class SettingsViewController: UIViewController {
     
     /// reference to coreDataManager
     private var coreDataManager:CoreDataManager?
-    
+
     /// reference to soundPlayer
     private var soundPlayer:SoundPlayer?
+
+    /// reference to jsonExportManager (owned by RootViewController)
+    private weak var jsonExportManager: BgReadingJSONExportManager?
     
     /// will show pop up with title and message
     private var messageHandler: ((String, String) -> Void)?
@@ -24,7 +27,7 @@ final class SettingsViewController: UIViewController {
     /// array of viewmodels, one per section
     private var viewModels = [SettingsViewModelProtocol]()
     
-    private enum Section: Int, CaseIterable, SettingsProtocol {
+    private enum Section: Int, CaseIterable {
         
         /// help section - open help and offer translation
         case help
@@ -56,6 +59,9 @@ final class SettingsViewController: UIViewController {
         /// webserver
         case webserver
         
+        /// JSON export
+        case exportJSON
+        
         /// store bg values in healthkit
         case speak
         
@@ -83,9 +89,9 @@ final class SettingsViewController: UIViewController {
         /// developer settings
         case developer
         
-        func viewModel(coreDataManager: CoreDataManager?) -> SettingsViewModelProtocol {
+        func viewModel(coreDataManager: CoreDataManager?, jsonExportManager: BgReadingJSONExportManager?) -> SettingsViewModelProtocol {
             switch self {
-                
+
             case .help:
                 return SettingsViewHelpSettingsViewModel()
             case .dataSource:
@@ -106,6 +112,8 @@ final class SettingsViewController: UIViewController {
                 return SettingsViewHealthKitSettingsViewModel()
             case .webserver:
                 return SettingsViewWebServerSettingsViewModel()
+            case .exportJSON:
+                return SettingsViewJSONFileExportViewModel(jsonExportManager: jsonExportManager)
             case .speak:
                 return SettingsViewSpeakSettingsViewModel()
             case .M5stack:
@@ -134,10 +142,11 @@ final class SettingsViewController: UIViewController {
     // MARK: - public functions
     
     /// configure
-    public func configure(coreDataManager:CoreDataManager?, soundPlayer:SoundPlayer?) {
-        
+    public func configure(coreDataManager:CoreDataManager?, soundPlayer:SoundPlayer?, jsonExportManager: BgReadingJSONExportManager?) {
+
         self.coreDataManager = coreDataManager
         self.soundPlayer = soundPlayer
+        self.jsonExportManager = jsonExportManager
        
         // create messageHandler
         messageHandler = {
@@ -174,7 +183,7 @@ final class SettingsViewController: UIViewController {
         for section in Section.allCases {
 
             // get a viewModel for the section
-            let viewModel = section.viewModel(coreDataManager: coreDataManager)
+            let viewModel = section.viewModel(coreDataManager: coreDataManager, jsonExportManager: jsonExportManager)
             
             // unwrap messageHandler and store in the viewModel
             if let messageHandler = messageHandler {

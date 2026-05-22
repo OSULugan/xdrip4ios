@@ -77,6 +77,32 @@ class TreatmentEntryAccessor {
         return fetchTreatments(limit: limit, fromDate: fromDate)
     }
     
+    /// Explicit-context variant of `getLatestTreatments(limit:)`.
+    /// Runs the fetch on the given context and returns objects bound to that context — callers must
+    /// read returned properties from inside the same context's queue.
+    func getLatestTreatments(limit: Int, on managedObjectContext: NSManagedObjectContext) -> [TreatmentEntry] {
+        let fetchRequest: NSFetchRequest<TreatmentEntry> = TreatmentEntry.fetchRequest()
+        fetchRequest.sortDescriptors = [NSSortDescriptor(key: #keyPath(TreatmentEntry.date), ascending: false)]
+        fetchRequest.returnsObjectsAsFaults = false
+        fetchRequest.includesPropertyValues = true
+        if limit >= 0 {
+            fetchRequest.fetchLimit = limit
+        }
+
+        var treatments: [TreatmentEntry] = []
+
+        managedObjectContext.performAndWait {
+            do {
+                treatments = try fetchRequest.execute()
+            } catch {
+                let fetchError = error as NSError
+                trace("in getLatestTreatments(on:), Unable to Execute fetch request: %{public}@", log: self.log, category: ConstantsLog.categoryApplicationDataTreatments, type: .error, fetchError.localizedDescription)
+            }
+        }
+
+        return treatments
+    }
+
     /// Gets treatments, synchronously, in the managedObjectContext's thread between fromDate and toDate
     /// Keep the fromDate and toDate as optional (and build the predicate with this in mind) just in case we want to use this function later on to pull all treatments using only one parameter
     ///

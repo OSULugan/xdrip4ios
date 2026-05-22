@@ -127,7 +127,20 @@ class CGMG5Transmitter:BluetoothTransmitter, CGMTransmitter {
     
     /// - used to send calibration done by user via xDrip4iOS to Dexcom transmitter. For example, user may have given a calibration in the app, but it's not yet send to the transmitter.
     /// - calibrationToSendToTransmitter.sentToTransmitter says if it's been sent to transmitter or not
-    private var calibrationToSendToTransmitter: Calibration?
+    private var calibrationToSendToTransmitter: Calibration? {
+        didSet {
+            // snapshot Core Data values into thread-safe primitives on whatever (safe) thread is setting this,
+            // so the Bluetooth queue can later validate without touching the managed object
+            if let calibration = calibrationToSendToTransmitter {
+                calibrationToSendToTransmitterSnapshot = (bg: calibration.bg, timeStamp: calibration.timeStamp, sentToTransmitter: calibration.sentToTransmitter)
+            } else {
+                calibrationToSendToTransmitterSnapshot = nil
+            }
+        }
+    }
+
+    /// thread-safe snapshot of `calibrationToSendToTransmitter`'s fields needed by `calibrationIsValid`
+    private var calibrationToSendToTransmitterSnapshot: (bg: Double, timeStamp: Date, sentToTransmitter: Bool)?
     
     /// if the user starts the sensor via xDrip4iOS, then only after having receivec a confirmation from the transmitter, then sensorStartDate will be assigned to the actual sensor start date
     /// - if set then call cGMG5TransmitterDelegate.received(sensorStartDate
@@ -835,10 +848,10 @@ class CGMG5Transmitter:BluetoothTransmitter, CGMTransmitter {
         
         // set calibrationToSendToTransmitter to nil, because a new calibration needs to be sent
         calibrationToSendToTransmitter = nil
-        
-        if calibrationIsValid(calibration: calibration) {
+
+        if calibrationIsValid(bg: calibration.bg, timeStamp: calibration.timeStamp, sentToTransmitter: calibration.sentToTransmitter) {
             calibrationToSendToTransmitter = calibration
-            
+
             trace("in calibrate., new calibration stored, value = %{public}@, timestamp = %{public}@ ", log: log, category: ConstantsLog.categoryCGMG5, type: .info, calibration.bg.description, calibration.timeStamp.toStringForTrace(timeStyle: .long, dateStyle: .none))
         }
     }
@@ -1557,7 +1570,7 @@ class CGMG5Transmitter:BluetoothTransmitter, CGMTransmitter {
         
         // calibrationToSendToTransmitter is not nil but not valid anymore, then set already to nil here
         // to have a correct flow in the next steps
-        if let calibrationToSendToTransmitter = calibrationToSendToTransmitter, !calibrationIsValid(calibration: calibrationToSendToTransmitter) {
+        if let snapshot = calibrationToSendToTransmitterSnapshot, !calibrationIsValid(bg: snapshot.bg, timeStamp: snapshot.timeStamp, sentToTransmitter: snapshot.sentToTransmitter) {
             self.calibrationToSendToTransmitter =  nil
         }
         
@@ -1588,7 +1601,7 @@ class CGMG5Transmitter:BluetoothTransmitter, CGMTransmitter {
             // otherwise get transmitterStartDate and sensorStartTime
             if let transmitterStartDate = transmitterStartDate, ((Date() < Date(timeInterval: ConstantsDexcomG5.sensorStartTimeReadPeriod, since: timeStampLastSensorStartTimeRead) && sensorStartDate != nil) || (Date() < Date(timeInterval: TimeInterval(minutes: 2.1), since: timeStampLastSensorStartTimeRead) && sensorStartDate == nil)) {
                 // if there's a valid calibrationToSendToTransmitter (should be valid because it was just checked but let's do the check anyway
-                if let calibrationToSendToTransmitter = calibrationToSendToTransmitter, calibrationIsValid(calibration: calibrationToSendToTransmitter) {
+                if let calibrationToSendToTransmitter = calibrationToSendToTransmitter, let snapshot = calibrationToSendToTransmitterSnapshot, calibrationIsValid(bg: snapshot.bg, timeStamp: snapshot.timeStamp, sentToTransmitter: snapshot.sentToTransmitter) {
                         sendCalibrationTxMessage(calibration: calibrationToSendToTransmitter, transmitterStartDate: transmitterStartDate)
                 } else if !glucoseTxSent && Date() > Date(timeInterval: ConstantsDexcomG5.minimumTimeBetweenTwoReadings, since: timeStampOfLastG5Reading) {
                     // if glucoseTx was not yet sent and minimumTimeBetweenTwoReadings larger than now - timeStampOfLastG5Reading (for safety)
@@ -1722,31 +1735,31 @@ class CGMG5Transmitter:BluetoothTransmitter, CGMTransmitter {
     /// - check if stored calibration is valid or not, valid in the sense of "is it ok to send it to the transmitter"
     ///
     /// - returns: false if calibration.sentToTransmitter is true, false if calibrationToSendToTransmitter has a timestamp in the future, false if calibrationToSendToTransmitter has an invalid value ( < 40 or > 400). true in all other cases
-    private func calibrationIsValid(calibration: Calibration) -> Bool {
+    private func calibrationIsValid(bg: Double, timeStamp: Date, sentToTransmitter: Bool) -> Bool {
         // if already sent to transmitter then invalid
-        if calibration.sentToTransmitter {
+        if sentToTransmitter {
             trace("in calibrationIsValid, calibration.sentToTransmitter is true, means this calibration is already sent to the transmitter", log: log, category: ConstantsLog.categoryCGMG5, type: .info)
             return false
         }
-        
+
         // if calibrationToSendToTransmitter timestamp in future, then invalid
-        if Date().timeIntervalSince1970 - calibration.timeStamp.timeIntervalSince1970 < 0 {
+        if Date().timeIntervalSince1970 - timeStamp.timeIntervalSince1970 < 0 {
             trace("in calibrationIsValid, calibration has timestamp in the future, not valid", log: log, category: ConstantsLog.categoryCGMG5, type: .info)
             return false
         }
-        
+
         // if calibrationToSendToTransmitter timestamp older than 5 minutes
-        if Date().timeIntervalSince1970 - calibration.timeStamp.timeIntervalSince1970 > ConstantsDexcomG5.maxUnSentCalibrationAge {
+        if Date().timeIntervalSince1970 - timeStamp.timeIntervalSince1970 > ConstantsDexcomG5.maxUnSentCalibrationAge {
             trace("in calibrationIsValid, calibration has timestamp older than %{public}@ minutes, not valid", log: log, category: ConstantsLog.categoryCGMG5, type: .info, ConstantsDexcomG5.maxUnSentCalibrationAge.minutes.description)
             return false
         }
-        
+
         // value out of range
-        if calibration.bg < 40 || calibration.bg > 400 {
+        if bg < 40 || bg > 400 {
             trace("in calibrationIsValid, calibration invalid value, lower than 40 or higher than 400", log: log, category: ConstantsLog.categoryCGMG5, type: .info)
             return false
         }
-        
+
         return true
     }
     

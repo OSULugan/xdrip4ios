@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import CoreData
 import os
 
 /// Emulates the Nightscout /api/v1/entries/sgv.json endpoint.
@@ -13,34 +14,59 @@ import os
 class WebServiceSgv: BaseWebService {
 
     private let log = OSLog(subsystem: ConstantsLog.subSystem, category: "WebServiceSgv")
+    private let coreDataManager: CoreDataManager
     private let bgReadingsAccessor: BgReadingsAccessor
 
-    // Simple LRU cache: uuid -> JSON dictionary snapshot
+    // Simple LRU cache: uuid -> JSON dictionary snapshot. Only populated on the main-context path
+    // so cache state is always touched from the main queue; the export path never reads or writes it.
     private var cachedJsonByUuid: [String: [String: Any]] = [:]
     private var cachedReadings: [BgReading]?
 
     init(coreDataManager: CoreDataManager) {
+        self.coreDataManager = coreDataManager
         bgReadingsAccessor = BgReadingsAccessor(coreDataManager: coreDataManager)
     }
 
     override func request(query: String) -> WebResponse {
+        // Route the HTTP path through the context-aware variant so all reads happen on the main
+        // context's queue, satisfying NSManagedObjectContext queue confinement.
+        return request(query: query, on: coreDataManager.mainManagedObjectContext)
+    }
+
+    override func request(query: String, on managedObjectContext: NSManagedObjectContext) -> WebResponse {
+        let (count, brief, allowEmpty) = parseQuery(query)
+        // Cache only on the main-context path. Managed objects retained in `cachedReadings` are
+        // pinned to whichever context produced them, so we never cache across contexts.
+        let useCache = (managedObjectContext === coreDataManager.mainManagedObjectContext)
+
+        var response: WebResponse!
+        managedObjectContext.performAndWait {
+            let readings = fetchReadings(count: count, on: managedObjectContext, useCache: useCache)
+            response = buildResponse(readings: readings, brief: brief, allowEmpty: allowEmpty, useCache: useCache)
+        }
+        return response
+    }
+
+    private func parseQuery(_ query: String) -> (count: Int, brief: Bool, allowEmpty: Bool) {
         let cgi = Self.getQueryParameters(query)
         let brief = cgi["brief_mode"] != nil
+        let allowEmpty = cgi["no_empty"] == nil
 
         var count = 24
         if let countStr = cgi["count"], let parsed = Int(countStr) {
             count = max(1, min(parsed, 1000))
         }
+        return (count, brief, allowEmpty)
+    }
 
-        let readings = fetchReadings(count: count, brief: brief)
-
+    /// Builds the JSON response. Callers must invoke this on the queue that owns the readings' context.
+    private func buildResponse(readings: [BgReading], brief: Bool, allowEmpty: Bool, useCache: Bool) -> WebResponse {
         var reply: [[String: Any]] = []
-
-        let deviceName = DispatchQueue.main.sync { UIDevice.current.name }
 
         for reading in readings {
             let uuid = reading.id
-            if !brief, let cached = cachedJsonByUuid[uuid] {
+            let devName = reading.deviceName
+            if useCache, !brief, let cached = cachedJsonByUuid[uuid] {
                 reply.append(cached)
                 continue
             }
@@ -49,7 +75,7 @@ class WebServiceSgv: BaseWebService {
 
             if !brief {
                 item["_id"]        = uuid
-                item["device"]     = deviceName
+                item["device"]     = devName
                 item["dateString"] = nightscoutDateString(reading.timeStamp)
                 item["sysTime"]    = nightscoutDateString(reading.timeStamp)
             }
@@ -65,10 +91,12 @@ class WebServiceSgv: BaseWebService {
                 item["unfiltered"] = Int64(reading.rawData * 1000)
                 item["rssi"]       = 100
                 item["type"]       = "sgv"
-                cachedJsonByUuid[uuid] = item
-                // prevent unbounded growth
-                if cachedJsonByUuid.count > 1000 {
-                    cachedJsonByUuid.removeValue(forKey: cachedJsonByUuid.keys.first!)
+                if useCache {
+                    cachedJsonByUuid[uuid] = item
+                    // prevent unbounded growth
+                    if cachedJsonByUuid.count > 1000 {
+                        cachedJsonByUuid.removeValue(forKey: cachedJsonByUuid.keys.first!)
+                    }
                 }
             }
 
@@ -83,7 +111,7 @@ class WebServiceSgv: BaseWebService {
             reply[0] = first
         }
 
-        if cgi["no_empty"] != nil && reply.isEmpty {
+        if !allowEmpty && reply.isEmpty {
             return WebResponse("")
         }
 
@@ -95,23 +123,30 @@ class WebServiceSgv: BaseWebService {
         return WebResponse(jsonString)
     }
 
-    private func fetchReadings(count: Int, brief: Bool) -> [BgReading] {
-        // Cache invalidation: if the latest reading uuid matches cached head, reuse cache
-        let latest = bgReadingsAccessor.getLatestBgReadings(
-            limit: 1, fromDate: nil, forSensor: nil,
-            ignoreRawData: true, ignoreCalculatedValue: false)
+    /// Must be called from inside the context's queue (callers wrap in performAndWait).
+    private func fetchReadings(count: Int, on managedObjectContext: NSManagedObjectContext, useCache: Bool) -> [BgReading] {
+        if useCache {
+            // Cache invalidation: if the latest reading uuid matches cached head, reuse cache
+            let latest = bgReadingsAccessor.getLatestBgReadings(
+                limit: 1, fromDate: nil, forSensor: nil,
+                ignoreRawData: true, ignoreCalculatedValue: false,
+                on: managedObjectContext)
 
-        if let cached = cachedReadings, !cached.isEmpty,
-           let latestReading = latest.first,
-           cached.first?.id == latestReading.id,
-           count <= cached.count {
-            return Array(cached.prefix(count))
+            if let cached = cachedReadings, !cached.isEmpty,
+               let latestReading = latest.first,
+               cached.first?.id == latestReading.id,
+               count <= cached.count {
+                return Array(cached.prefix(count))
+            }
         }
 
         let readings = bgReadingsAccessor.getLatestBgReadings(
             limit: count, fromDate: nil, forSensor: nil,
-            ignoreRawData: true, ignoreCalculatedValue: false)
-        cachedReadings = readings
+            ignoreRawData: true, ignoreCalculatedValue: false,
+            on: managedObjectContext)
+        if useCache {
+            cachedReadings = readings
+        }
         return Array(readings.prefix(count))
     }
 
